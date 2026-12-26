@@ -1,4 +1,4 @@
-const PHONE = "525518237854"; // 52 + 10 dígitos, sin + ni espacios
+const PHONE = "527711601989"; // 52 + 10 dígitos, sin + ni espacios
 const STORAGE_KEY = "deli-mandarina-tray";
 
 const viewCatalog = document.getElementById("view-catalog");
