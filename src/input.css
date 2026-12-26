@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FCFCFC;
+  --color-ink: #161616;
+  --color-accent: #A8261C;
+
+  --font-brand: "Gluten", sans-serif;
+  --font-display: "Big Shoulders Display", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+}
