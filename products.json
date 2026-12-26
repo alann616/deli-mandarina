@@ -8,8 +8,8 @@
     "available": true
   },
   {
-    "id": "cuerno",
-    "name": "Cuerno",
+    "id": "borreguito",
+    "name": "Borreguito",
     "description": "",
     "price": 15,
     "image": "",
@@ -26,6 +26,38 @@
   {
     "id": "cuernito",
     "name": "Cuernito",
+    "description": "",
+    "price": 15,
+    "image": "./assets/images/cuernito_prueba.webp",
+    "available": true
+  },
+  {
+    "id": "chocolatin",
+    "name": "Chocolatin",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  },
+  {
+    "id": "dona",
+    "name": "Dona",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  },
+  {
+    "id": "tarta_fresa",
+    "name": "Tarta de Fresa",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  },
+  {
+    "id": "tarta_chabacano",
+    "name": "Tarta de Chabacano",
     "description": "",
     "price": 15,
     "image": "",

@@ -1,3 +1,6 @@
+const PHONE = "525518237854"; // 52 + 10 dígitos, sin + ni espacios
+const STORAGE_KEY = "deli-mandarina-tray";
+
 const viewCatalog = document.getElementById("view-catalog");
 const viewTray = document.getElementById("view-tray");
 const productGrid = document.getElementById("product-grid");
@@ -8,10 +11,16 @@ const trayTotal = document.getElementById("tray-total");
 const trayList = document.getElementById("tray-list");
 const trayPreview = document.getElementById("tray-preview");
 const trayRowTemplate = document.getElementById("tray-row-template");
+const clearButton = document.getElementById("clear-tray");
 
 const cart = new Map();
 let catalog = [];
-const pieces = []; // un id por cada pan, en el orden en que cayó
+const pieces = [];
+
+const catalogHeader = document.getElementById("catalog-header");
+const editorialCol = document.getElementById("editorial-col");
+const SCROLL_THRESHOLD = 10;
+let lastScrollY = window.scrollY;
 
 // [x%, y%, giro]
 const SPOTS = [
@@ -20,6 +29,14 @@ const SPOTS = [
   [20, 32, 16], [74, 22, -14], [96, 92, 6], [50, 94, -6],
 ];
 
+function createPhoto(product) {
+  const img = document.createElement("img");
+  img.src = product.image;
+  img.alt = product.name;
+  img.className = "w-full h-full object-cover";
+  return img;
+}
+
 function createProductCard(product, index) {
   const card = cardTemplate.content.cloneNode(true);
 
@@ -27,6 +44,14 @@ function createProductCard(product, index) {
   card.querySelector('[data-field="number"]').textContent = `N.° ${index + 1}`;
   card.querySelector('[data-field="price"]').textContent = `$${product.price}`;
   card.querySelector("button").dataset.id = product.id;
+
+  if (product.image) {
+    const photo = card.querySelector('[data-field="photo"]');
+    if (photo) {
+      photo.classList.remove("p-4");
+      photo.replaceChildren(createPhoto(product));
+    }
+  }
 
   return card;
 }
@@ -42,6 +67,33 @@ async function loadProducts() {
     .forEach((product, index) => {
       productGrid.append(createProductCard(product, index));
     });
+
+  restoreTray();
+}
+
+function saveTray() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(pieces));
+  } catch (error) {
+    console.warn("No se pudo guardar la charola", error);
+  }
+}
+
+function restoreTray() {
+  let saved = [];
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
+  } catch (error) {
+    console.warn("No se pudo leer la charola", error);
+  }
+  if (!Array.isArray(saved)) return;
+
+  saved.forEach((id) => {
+    const product = catalog.find((item) => item.id === id);
+    if (product && product.available) {
+      addToCart(id);
+    }
+  });
 }
 
 function addToCart(id) {
@@ -87,6 +139,15 @@ function renderTray() {
 function renderPile() {
   trayPreview.replaceChildren();
 
+  if (pieces.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className =
+      "absolute inset-0 flex items-center justify-center";
+    emptyMessage.textContent = "Tu charola está vacía";
+    trayPreview.append(emptyMessage);
+    return;
+  }
+
   pieces.slice(0, SPOTS.length).forEach((id, i) => {
     const product = catalog.find((item) => item.id === id);
     if (!product) return;
@@ -95,7 +156,14 @@ function renderPile() {
     const piece = document.createElement("div");
     piece.className =
       "absolute w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-[#E2E2DF] shadow-lg flex items-center justify-center text-sm";
-    piece.textContent = product.name;
+    
+    if (product.image) {
+      piece.classList.add("overflow-hidden");
+      piece.append(createPhoto(product));
+    } else {
+      piece.textContent = product.name;
+    }
+
     piece.style.left = `${x}%`;
     piece.style.top = `${y}%`;
     piece.style.translate = `-${x}% -${y}%`; // evita que se salga
@@ -119,8 +187,48 @@ function updateSummary() {
   cartCount.textContent = count;
   cartTotal.textContent = `$${total}`;
   trayTotal.textContent = `$${total}`;
+  clearButton.hidden = count === 0;
   renderTray();
   renderPile();
+  saveTray();
+}
+
+function buildMessage() {
+  const name = document.getElementById("customer-name").value.trim();
+  const notes = document.getElementById("order-notes").value.trim();
+  const lines = [`Hola, soy ${name}. Quiero pedir:`, ""];
+  let total = 0;
+
+  cart.forEach((quantity, id) => {
+    const product = catalog.find((item) => item.id === id);
+    if (!product) return;
+
+    const subtotal = product.price * quantity;
+    lines.push(`${quantity} x ${product.name}: $${subtotal}`);
+    total += subtotal;
+  });
+
+  lines.push("", `Total: $${total}`);
+
+  if (notes) {
+    lines.push(`Nota: ${notes}`);
+  }
+
+  return lines.join("\n");
+}
+
+function showTray() {
+  viewCatalog.classList.replace("flex", "hidden");
+  viewTray.classList.replace("hidden", "flex");
+  window.scrollTo(0, 0);
+}
+
+function showCatalog() {
+  viewTray.classList.replace("flex", "hidden");
+  viewCatalog.classList.replace("hidden", "flex");
+  window.scrollTo(0, 0);
+  lastScrollY = 0;
+  setHeaderVisible(true);
 }
 
 productGrid.addEventListener("click", (event) => {
@@ -141,23 +249,77 @@ trayList.addEventListener("click", (event) => {
   }
 });
 
+clearButton.addEventListener("click", () => {
+  if (!confirm("¿Vaciar tu charola?")) return;
+  cart.clear();
+  pieces.length = 0;
+  updateSummary();
+});
+
 document.getElementById("open-tray").addEventListener("click", () => {
-  viewCatalog.classList.replace("flex", "hidden");
-  viewTray.classList.replace("hidden", "flex");
-  window.scrollTo(0, 0);
+  history.pushState({ view: "tray" }, "");
+  showTray();
 });
 
 document.getElementById("close-tray").addEventListener("click", () => {
-  viewTray.classList.replace("flex", "hidden");
-  viewCatalog.classList.replace("hidden", "flex");
-  window.scrollTo(0, 0);
+  history.back();
+});
+
+window.addEventListener("popstate", (event) => {
+  if (event.state?.view === "tray") showTray();
+  else showCatalog();
 });
 
 document.getElementById("order-form").addEventListener("submit", (event) => {
   event.preventDefault();
+
+  if (cart.size === 0) {
+    alert("Tu charola está vacía. Agrega un pan primero.");
+    return;
+  }
+
+  const url = `https://wa.me/${PHONE}?text=${encodeURIComponent(buildMessage())}`;
+  window.open(url, "_blank");
 });
+
+renderPile();
 
 loadProducts().catch((error) => {
   console.error(error);
   productGrid.textContent = "No pudimos cargar el pan. Recarga la página.";
 });
+
+function setHeaderVisible(visible) {
+  catalogHeader.classList.toggle("-translate-y-full", !visible);
+  if (editorialCol) {
+    editorialCol.style.top = visible ? `${catalogHeader.offsetHeight}px` : "0px";
+  }
+}
+
+window.addEventListener(
+  "scroll",
+  () => {
+    if (viewCatalog.classList.contains("hidden")) return;
+
+    const currentScrollY = window.scrollY;
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+
+    // Arriba del todo o en el rebote superior (iOS): siempre visible
+    if (currentScrollY <= catalogHeader.offsetHeight) {
+      setHeaderVisible(true);
+      lastScrollY = Math.max(0, currentScrollY);
+      return;
+    }
+
+    // Ignora el rebote inferior en iOS para que no reaparezca solo al topar abajo
+    if (currentScrollY > maxScroll) return;
+
+    const delta = currentScrollY - lastScrollY;
+    if (Math.abs(delta) < SCROLL_THRESHOLD) return;
+
+    setHeaderVisible(delta < 0);
+    lastScrollY = currentScrollY;
+  },
+  { passive: true }
+);
