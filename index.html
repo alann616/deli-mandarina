@@ -15,6 +15,9 @@
 
     <!-- Tailwind compilado -->
     <link rel="stylesheet" href="./css/output.css" />
+
+    <!-- Lógica -->
+    <script src="./app.js" defer></script>
   </head>
   <body class="bg-paper text-ink font-body">
     <!-- ================================================== -->
@@ -33,7 +36,7 @@
 
       <!-- Cuerpo principal: 1 columna en móvil/tablet, 3 en escritorio -->
       <main class="flex-1 grid grid-cols-1 lg:grid-cols-3">
-        <!-- Columna editorial (en móvil es fila dividida 50/50; en escritorio baja hasta la barra) -->
+        <!-- Columna editorial -->
         <section
           class="grid grid-cols-2 border-b border-ink lg:col-span-1 lg:flex lg:flex-col lg:border-b-0 lg:border-r"
         >
@@ -52,131 +55,12 @@
           </div>
         </section>
 
-        <!-- Cuadrícula de panes -->
+        <!-- Cuadrícula de panes (se llena desde JS) -->
         <section
+          id="product-grid"
           aria-label="Catálogo de panes"
           class="grid grid-cols-2 lg:col-span-2 lg:content-start"
-        >
-          <!-- Pan 1: Concha -->
-          <article class="odd:border-r border-b border-ink">
-            <div
-              class="aspect-square lg:aspect-16/10 bg-ink/10 flex items-center justify-center p-4 text-center"
-            >
-              <span class="text-xs sm:text-sm opacity-70">
-                Foto cenital, luz natural
-              </span>
-            </div>
-            <div class="p-3 sm:p-4 space-y-2">
-              <div class="flex items-baseline justify-between gap-2">
-                <h2
-                  class="font-display font-black uppercase text-2xl sm:text-3xl leading-none"
-                >
-                  Concha
-                </h2>
-                <span class="text-xs opacity-70 shrink-0">N.° 1</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm sm:text-base">$15</span>
-                <button
-                  type="button"
-                  class="font-semibold text-sm sm:text-base text-accent whitespace-nowrap cursor-pointer"
-                >
-                  Agregar +
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Pan 2: Cuerno -->
-          <article class="odd:border-r border-b border-ink">
-            <div
-              class="aspect-square lg:aspect-16/10 bg-ink/10 flex items-center justify-center p-4 text-center"
-            >
-              <span class="text-xs sm:text-sm opacity-70">
-                Foto cenital, luz natural
-              </span>
-            </div>
-            <div class="p-3 sm:p-4 space-y-2">
-              <div class="flex items-baseline justify-between gap-2">
-                <h2
-                  class="font-display font-black uppercase text-2xl sm:text-3xl leading-none"
-                >
-                  Cuerno
-                </h2>
-                <span class="text-xs opacity-70 shrink-0">N.° 2</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm sm:text-base">$15</span>
-                <button
-                  type="button"
-                  class="font-semibold text-sm sm:text-base text-accent whitespace-nowrap cursor-pointer"
-                >
-                  Agregar +
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Pan 3: Oreja -->
-          <article class="odd:border-r border-b border-ink">
-            <div
-              class="aspect-square lg:aspect-16/10 bg-ink/10 flex items-center justify-center p-4 text-center"
-            >
-              <span class="text-xs sm:text-sm opacity-70">
-                Foto cenital, luz natural
-              </span>
-            </div>
-            <div class="p-3 sm:p-4 space-y-2">
-              <div class="flex items-baseline justify-between gap-2">
-                <h2
-                  class="font-display font-black uppercase text-2xl sm:text-3xl leading-none"
-                >
-                  Oreja
-                </h2>
-                <span class="text-xs opacity-70 shrink-0">N.° 3</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm sm:text-base">$15</span>
-                <button
-                  type="button"
-                  class="font-semibold text-sm sm:text-base text-accent whitespace-nowrap cursor-pointer"
-                >
-                  Agregar +
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- Pan 4: Dona -->
-          <article class="odd:border-r border-b border-ink">
-            <div
-              class="aspect-square lg:aspect-16/10 bg-ink/10 flex items-center justify-center p-4 text-center"
-            >
-              <span class="text-xs sm:text-sm opacity-70">
-                Foto cenital, luz natural
-              </span>
-            </div>
-            <div class="p-3 sm:p-4 space-y-2">
-              <div class="flex items-baseline justify-between gap-2">
-                <h2
-                  class="font-display font-black uppercase text-2xl sm:text-3xl leading-none"
-                >
-                  Dona
-                </h2>
-                <span class="text-xs opacity-70 shrink-0">N.° 4</span>
-              </div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm sm:text-base">$15</span>
-                <button
-                  type="button"
-                  class="font-semibold text-sm sm:text-base text-accent whitespace-nowrap cursor-pointer"
-                >
-                  Agregar +
-                </button>
-              </div>
-            </div>
-          </article>
-        </section>
+        ></section>
       </main>
 
       <!-- Barra fija inferior: siempre visible al hacer scroll -->
@@ -190,12 +74,13 @@
           <span
             class="font-display font-black uppercase text-2xl sm:text-3xl leading-none tracking-wide"
           >
-            Mi charola (4)
+            Mi charola (<span id="cart-count">0</span>)
           </span>
           <span
+            id="cart-total"
             class="font-display font-black text-2xl sm:text-3xl leading-none"
           >
-            $60
+            $0
           </span>
         </button>
       </aside>
@@ -231,128 +116,27 @@
       <div
         class="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 lg:py-10 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start"
       >
-        <!-- Charola visual -->
+        <!-- Charola visual (se llena desde JS) -->
         <div
+          id="tray-preview"
           aria-label="Vista previa de los panes en tu charola"
-          class="rounded-3xl border-10 border-ink/15 bg-ink/3 p-6 sm:p-10 min-h-72 sm:min-h-80 lg:min-h-104 grid grid-cols-2 place-items-center gap-4 sm:gap-6"
-        >
-          <div
-            class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-ink/10 shadow-md flex items-center justify-center text-sm sm:text-base -rotate-12 -translate-y-1"
-          >
-            Concha
-          </div>
-          <div
-            class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-ink/10 shadow-md flex items-center justify-center text-sm sm:text-base rotate-12 translate-y-2"
-          >
-            Cuerno
-          </div>
-          <div
-            class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-ink/10 shadow-md flex items-center justify-center text-sm sm:text-base rotate-6 translate-y-1"
-          >
-            Concha
-          </div>
-          <div
-            class="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-ink/10 shadow-md flex items-center justify-center text-sm sm:text-base -rotate-6 -translate-y-1"
-          >
-            Oreja
-          </div>
-        </div>
+          class="relative h-72 sm:h-96 lg:h-104 overflow-hidden rounded-3xl border-10 border-ink/15 bg-ink/3"
+        ></div>
 
-        <!-- Resumen + formulario (en tablet se ponen lado a lado; en móvil y escritorio se apilan) -->
+        <!-- Resumen + formulario -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-8">
           <!-- Lista de productos y total -->
           <div>
-            <ul class="divide-y divide-ink/15 border-b border-ink/15">
-              <li class="py-3 flex items-center justify-between gap-4">
-                <span
-                  class="font-display font-black uppercase text-2xl leading-none"
-                >
-                  Concha
-                </span>
-                <div class="flex items-center gap-4">
-                  <div class="flex items-center gap-3 text-sm font-semibold">
-                    <button
-                      type="button"
-                      aria-label="Quitar una Concha"
-                      class="px-1.5 cursor-pointer"
-                    >
-                      −
-                    </button>
-                    <span>2</span>
-                    <button
-                      type="button"
-                      aria-label="Agregar una Concha"
-                      class="px-1.5 cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <span class="font-bold w-10 text-right">$30</span>
-                </div>
-              </li>
-
-              <li class="py-3 flex items-center justify-between gap-4">
-                <span
-                  class="font-display font-black uppercase text-2xl leading-none"
-                >
-                  Cuerno
-                </span>
-                <div class="flex items-center gap-4">
-                  <div class="flex items-center gap-3 text-sm font-semibold">
-                    <button
-                      type="button"
-                      aria-label="Quitar un Cuerno"
-                      class="px-1.5 cursor-pointer"
-                    >
-                      −
-                    </button>
-                    <span>1</span>
-                    <button
-                      type="button"
-                      aria-label="Agregar un Cuerno"
-                      class="px-1.5 cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <span class="font-bold w-10 text-right">$15</span>
-                </div>
-              </li>
-
-              <li class="py-3 flex items-center justify-between gap-4">
-                <span
-                  class="font-display font-black uppercase text-2xl leading-none"
-                >
-                  Oreja
-                </span>
-                <div class="flex items-center gap-4">
-                  <div class="flex items-center gap-3 text-sm font-semibold">
-                    <button
-                      type="button"
-                      aria-label="Quitar una Oreja"
-                      class="px-1.5 cursor-pointer"
-                    >
-                      −
-                    </button>
-                    <span>1</span>
-                    <button
-                      type="button"
-                      aria-label="Agregar una Oreja"
-                      class="px-1.5 cursor-pointer"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <span class="font-bold w-10 text-right">$15</span>
-                </div>
-              </li>
-            </ul>
+            <ul
+              id="tray-list"
+              class="divide-y divide-ink/15 border-b border-ink/15"
+            ></ul>
 
             <div
               class="pt-4 flex items-center justify-between font-display font-black uppercase text-2xl sm:text-3xl leading-none"
             >
               <span>Total</span>
-              <span>$60</span>
+              <span id="tray-total">$0</span>
             </div>
           </div>
 
@@ -396,27 +180,67 @@
         </div>
       </div>
     </section>
-
-    <!-- Solo para cambiar entre vistas mientras -->
-    <script>
-      const viewCatalog = document.getElementById("view-catalog");
-      const viewTray = document.getElementById("view-tray");
-
-      document.getElementById("open-tray").addEventListener("click", () => {
-        viewCatalog.classList.replace("flex", "hidden");
-        viewTray.classList.replace("hidden", "flex");
-        window.scrollTo(0, 0);
-      });
-
-      document.getElementById("close-tray").addEventListener("click", () => {
-        viewTray.classList.replace("flex", "hidden");
-        viewCatalog.classList.replace("hidden", "flex");
-        window.scrollTo(0, 0);
-      });
-
-      document.getElementById("order-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-      });
-    </script>
+    <template id="product-card-template">
+      <article class="odd:border-r border-b border-ink">
+        <div
+          class="aspect-square lg:aspect-16/10 bg-ink/10 flex items-center justify-center p-4 text-center"
+        >
+          <span class="text-xs sm:text-sm opacity-70">
+            Foto cenital, luz natural
+          </span>
+        </div>
+        <div class="p-3 sm:p-4 space-y-2">
+          <div class="flex items-baseline justify-between gap-2">
+            <h2
+              class="font-display font-black uppercase text-2xl sm:text-3xl leading-none"
+              data-field="name"
+            ></h2>
+            <span
+              class="text-xs opacity-70 shrink-0"
+              data-field="number"
+            ></span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span
+              class="font-bold text-sm sm:text-base"
+              data-field="price"
+            ></span>
+            <button
+              type="button"
+              class="font-semibold text-sm sm:text-base text-accent whitespace-nowrap cursor-pointer min-h-11"
+              data-field="add"
+            >
+              Agregar +
+            </button>
+          </div>
+        </div>
+      </article>
+    </template>
+    <template id="tray-row-template">
+      <li class="py-3 flex items-center justify-between gap-3">
+        <span
+          class="font-display font-black uppercase text-2xl leading-none"
+          data-field="name"
+        ></span>
+        <div class="flex items-center gap-1 font-semibold">
+          <button
+            type="button"
+            class="min-w-11 min-h-11 text-accent cursor-pointer"
+            data-action="remove"
+          >
+            −
+          </button>
+          <span data-field="quantity"></span>
+          <button
+            type="button"
+            class="min-w-11 min-h-11 text-accent cursor-pointer"
+            data-action="add"
+          >
+            +
+          </button>
+          <span class="w-12 text-right font-bold" data-field="subtotal"></span>
+        </div>
+      </li>
+    </template>
   </body>
 </html>
