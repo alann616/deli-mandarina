@@ -1,0 +1,34 @@
+[
+  {
+    "id": "concha",
+    "name": "Concha",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  },
+  {
+    "id": "cuerno",
+    "name": "Cuerno",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  },
+  {
+    "id": "oreja",
+    "name": "Oreja",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  },
+  {
+    "id": "cuernito",
+    "name": "Cuernito",
+    "description": "",
+    "price": 15,
+    "image": "",
+    "available": true
+  }
+]
